@@ -1,16 +1,8 @@
 {
   "title": "万国一件代发",
   "current": {
-    "reportDate": "2026-12-06",
+    "reportDate": "2026-12-07",
     "days": [
-      {
-        "date": "11.30",
-        "total": 12,
-        "tracked": 12,
-        "untracked": 0,
-        "draft": 0,
-        "canceled": 0
-      },
       {
         "date": "12.01",
         "total": 10,
@@ -53,23 +45,27 @@
       },
       {
         "date": "12.06",
-        "total": 15,
+        "total": 35,
         "tracked": 0,
-        "untracked": 14,
-        "draft": 1,
+        "untracked": 35,
+        "draft": 0,
+        "canceled": 0
+      },
+      {
+        "date": "12.07",
+        "total": 35,
+        "tracked": 0,
+        "untracked": 35,
+        "draft": 0,
         "canceled": 0
       }
     ],
     "balance": {
       "currency": "MXN",
-      "current": 3566.0,
+      "current": 3186.0,
       "needRecharge": false,
       "note": "余额充足",
       "deductions": [
-        {
-          "date": "11.30",
-          "amount": 0.0
-        },
         {
           "date": "12.01",
           "amount": 68.0
@@ -89,14 +85,13 @@
         {
           "date": "12.05",
           "amount": 1054.0
+        },
+        {
+          "date": "12.06",
+          "amount": 0.0
         }
       ],
       "rentFees": [
-        {
-          "date": "11.30",
-          "amount": 424.9249,
-          "note": ""
-        },
         {
           "date": "12.01",
           "amount": 424.9249,
@@ -120,6 +115,11 @@
         {
           "date": "12.05",
           "amount": 383.781,
+          "note": ""
+        },
+        {
+          "date": "12.06",
+          "amount": 379.1919,
           "note": ""
         }
       ]
@@ -148,14 +148,24 @@
   },
   "history": [
     {
-      "date": "2026-12-06",
-      "total": 15,
+      "date": "2026-12-07",
+      "total": 35,
       "tracked": 0,
-      "untracked": 14,
-      "draft": 1,
+      "untracked": 35,
+      "draft": 0,
+      "canceled": 0,
+      "balance": 3186.0,
+      "spent": 5205.498799999999
+    },
+    {
+      "date": "2026-12-06",
+      "total": 35,
+      "tracked": 0,
+      "untracked": 35,
+      "draft": 0,
       "canceled": 0,
       "balance": 3566.0,
-      "spent": 5251.2318
+      "spent": 5205.498799999999
     },
     {
       "date": "2026-12-05",
@@ -165,7 +175,7 @@
       "draft": 0,
       "canceled": 0,
       "balance": 4441.0,
-      "spent": 5251.2318
+      "spent": 4826.3069
     },
     {
       "date": "2026-12-04",
@@ -175,7 +185,7 @@
       "draft": 0,
       "canceled": 0,
       "balance": 5387.0,
-      "spent": 3813.4508
+      "spent": 3388.5259
     },
     {
       "date": "2026-12-03",
@@ -185,7 +195,7 @@
       "draft": 0,
       "canceled": 1,
       "balance": 6491.0,
-      "spent": 3429.6698
+      "spent": 3004.7449
     },
     {
       "date": "2026-12-02",
@@ -195,7 +205,7 @@
       "draft": 0,
       "canceled": 0,
       "balance": 7549.0,
-      "spent": 1659.6366
+      "spent": 1234.7117
     },
     {
       "date": "2026-12-01",
@@ -205,23 +215,13 @@
       "draft": 0,
       "canceled": 0,
       "balance": 8324.0,
-      "spent": 917.8498
-    },
-    {
-      "date": "2026-11-30",
-      "total": 12,
-      "tracked": 12,
-      "untracked": 0,
-      "draft": 0,
-      "canceled": 0,
-      "balance": 8817.0,
-      "spent": 424.9249
+      "spent": 492.9249
     }
   ],
   "_meta": {
     "source": "feishu_bitable_auto",
     "app_token": "RoylbRWOxagG31snQJQcJ2LLnke",
-    "synced_at": "2026-12-07 07:36:47+0800",
+    "synced_at": "2026-12-07 09:16:23+0800",
     "days_count": 7,
     "deduction_count": 6
   }
