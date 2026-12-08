@@ -62,14 +62,10 @@
     ],
     "balance": {
       "currency": "MXN",
-      "current": 3186.0,
+      "current": 1277.0,
       "needRecharge": false,
-      "note": "余额充足",
+      "note": "需要充值",
       "deductions": [
-        {
-          "date": "12.01",
-          "amount": 68.0
-        },
         {
           "date": "12.02",
           "amount": 350.0
@@ -89,14 +85,17 @@
         {
           "date": "12.06",
           "amount": 0.0
+        },
+        {
+          "date": "12.07",
+          "amount": 0.0
+        },
+        {
+          "date": "12.08",
+          "amount": 1530.0
         }
       ],
       "rentFees": [
-        {
-          "date": "12.01",
-          "amount": 424.9249,
-          "note": ""
-        },
         {
           "date": "12.02",
           "amount": 391.7868,
@@ -119,6 +118,11 @@
         },
         {
           "date": "12.06",
+          "amount": 379.1919,
+          "note": ""
+        },
+        {
+          "date": "12.07",
           "amount": 379.1919,
           "note": ""
         }
@@ -155,7 +159,7 @@
       "draft": 0,
       "canceled": 0,
       "balance": 3186.0,
-      "spent": 5205.498799999999
+      "spent": 5091.7658
     },
     {
       "date": "2026-12-06",
@@ -165,7 +169,7 @@
       "draft": 0,
       "canceled": 0,
       "balance": 3566.0,
-      "spent": 5205.498799999999
+      "spent": 4712.5739
     },
     {
       "date": "2026-12-05",
@@ -175,7 +179,7 @@
       "draft": 0,
       "canceled": 0,
       "balance": 4441.0,
-      "spent": 4826.3069
+      "spent": 4333.382
     },
     {
       "date": "2026-12-04",
@@ -185,7 +189,7 @@
       "draft": 0,
       "canceled": 0,
       "balance": 5387.0,
-      "spent": 3388.5259
+      "spent": 2895.601
     },
     {
       "date": "2026-12-03",
@@ -195,7 +199,7 @@
       "draft": 0,
       "canceled": 1,
       "balance": 6491.0,
-      "spent": 3004.7449
+      "spent": 2511.82
     },
     {
       "date": "2026-12-02",
@@ -205,7 +209,7 @@
       "draft": 0,
       "canceled": 0,
       "balance": 7549.0,
-      "spent": 1234.7117
+      "spent": 741.7868000000001
     },
     {
       "date": "2026-12-01",
@@ -215,14 +219,14 @@
       "draft": 0,
       "canceled": 0,
       "balance": 8324.0,
-      "spent": 492.9249
+      "spent": 0
     }
   ],
   "_meta": {
     "source": "feishu_bitable_auto",
     "app_token": "RoylbRWOxagG31snQJQcJ2LLnke",
-    "synced_at": "2026-12-08 00:17:42+0800",
+    "synced_at": "2026-12-08 09:05:05+0800",
     "days_count": 7,
-    "deduction_count": 6
+    "deduction_count": 7
   }
 }
