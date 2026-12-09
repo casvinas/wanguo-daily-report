@@ -46,8 +46,8 @@
       {
         "date": "12.08",
         "total": 72,
-        "tracked": 61,
-        "untracked": 11,
+        "tracked": 64,
+        "untracked": 8,
         "draft": 0,
         "canceled": 0
       },
@@ -164,8 +164,8 @@
     {
       "date": "2026-12-08",
       "total": 72,
-      "tracked": 61,
-      "untracked": 11,
+      "tracked": 64,
+      "untracked": 8,
       "draft": 0,
       "canceled": 0,
       "balance": 1277.0,
@@ -225,7 +225,7 @@
   "_meta": {
     "source": "feishu_bitable_auto",
     "app_token": "RoylbRWOxagG31snQJQcJ2LLnke",
-    "synced_at": "2026-12-09 09:15:03+0800",
+    "synced_at": "2026-12-09 09:20:15+0800",
     "days_count": 7,
     "deduction_count": 7
   }
