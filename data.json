@@ -126,6 +126,32 @@
           "amount": 367.8458,
           "note": ""
         }
+      ],
+      "recharges": [
+        {
+          "date": "2026-10-31",
+          "cny": 2000.0,
+          "mxn": 5632.216,
+          "rate": 2.816108
+        },
+        {
+          "date": "2026-11-13",
+          "cny": 2000.0,
+          "mxn": 5554.012,
+          "rate": 2.777006
+        },
+        {
+          "date": "2026-11-20",
+          "cny": 2000.0,
+          "mxn": 5694.76,
+          "rate": 2.84738
+        },
+        {
+          "date": "2026-12-09",
+          "cny": 2000.0,
+          "mxn": 5934.718,
+          "rate": 2.967359
+        }
       ]
     },
     "rent": {
@@ -225,7 +251,7 @@
   "_meta": {
     "source": "feishu_bitable_auto",
     "app_token": "RoylbRWOxagG31snQJQcJ2LLnke",
-    "synced_at": "2026-12-11 09:39:08+0800",
+    "synced_at": "2026-12-11 10:45:32+0800",
     "days_count": 7,
     "deduction_count": 7
   }
