@@ -151,6 +151,12 @@
           "cny": 2000.0,
           "mxn": 5934.718,
           "rate": 2.967359
+        },
+        {
+          "date": "2026-12-11",
+          "cny": 3000.0,
+          "mxn": 8949.882,
+          "rate": 2.983294
         }
       ]
     },
@@ -251,7 +257,7 @@
   "_meta": {
     "source": "feishu_bitable_auto",
     "app_token": "RoylbRWOxagG31snQJQcJ2LLnke",
-    "synced_at": "2026-12-11 10:45:32+0800",
+    "synced_at": "2026-12-11 19:09:09+0800",
     "days_count": 7,
     "deduction_count": 7
   }
