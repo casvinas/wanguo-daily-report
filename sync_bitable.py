@@ -31,6 +31,7 @@ DEFAULT_APP_TOKEN = "RoylbRWOxagG31snQJQcJ2LLnke"
 DEFAULT_TABLE_LOGISTICS = "tblTfMs76msYz4EH"
 DEFAULT_TABLE_BALANCE = "tblpk4sKhj6we5Uo"
 DEFAULT_TABLE_RENT = "tblY2xtlPGsSDk5t"
+DEFAULT_TABLE_RECHARGE = "tblDqqy3Z7ccIzcd"  # 充值统计
 
 
 def env(name: str, default: str = "") -> str:
@@ -184,6 +185,49 @@ def short_from_iso(iso: str) -> str:
     return f"{p[1]}.{p[2]}"
 
 
+def parse_recharges(records: list) -> list:
+    """充值统计 → [{date, cny, mxn, rate}]，按日期升序。
+
+    字段：
+      日期 DateTime
+      充值费用-人民币 Number
+      充值费用-墨西哥比索 Number
+      万国仓汇率 Formula（可读则用，否则 mxn/cny）
+    """
+    out = []
+    for rec in records or []:
+        f = rec.get("fields") or {}
+        if not f:
+            continue
+        iso = parse_date_iso(f.get("日期"))
+        if not iso:
+            continue
+        cny = field_num(f.get("充值费用-人民币"))
+        mxn = field_num(f.get("充值费用-墨西哥比索"))
+        if cny <= 0 and mxn <= 0:
+            continue
+        rate_v = f.get("万国仓汇率")
+        rate = 0.0
+        if isinstance(rate_v, dict):
+            val = rate_v.get("value")
+            if isinstance(val, list) and val:
+                rate = field_num(val[0])
+            else:
+                rate = field_num(val if val is not None else 0)
+        elif isinstance(rate_v, list) and rate_v:
+            rate = field_num(rate_v[0])
+        else:
+            rate = field_num(rate_v)
+        if rate <= 0 and cny > 0 and mxn > 0:
+            rate = mxn / cny
+        item = {"date": iso, "cny": cny, "mxn": mxn}
+        if rate > 0:
+            item["rate"] = round(rate, 6)
+        out.append(item)
+    out.sort(key=lambda x: x["date"])
+    return out
+
+
 WINDOW_DAYS = 7
 
 
@@ -223,7 +267,7 @@ def last_n_days(items: list, date_getter, n: int = WINDOW_DAYS, year: int | None
     return out
 
 
-def build_db(logistics, balances, rents, app_token: str) -> dict:
+def build_db(logistics, balances, rents, app_token: str, recharges=None) -> dict:
     # --- logistics days ---
     days = []
     for rec in logistics:
@@ -359,6 +403,7 @@ def build_db(logistics, balances, rents, app_token: str) -> dict:
         "note": note,
         "deductions": deductions,
         "rentFees": rent_fees,
+        "recharges": parse_recharges(recharges or []),
     }
 
     # --- rent: prefer 是否当前有效=true ---
@@ -477,6 +522,7 @@ def main() -> int:
     t_log = env("TABLE_LOGISTICS", DEFAULT_TABLE_LOGISTICS)
     t_bal = env("TABLE_BALANCE", DEFAULT_TABLE_BALANCE)
     t_rent = env("TABLE_RENT", DEFAULT_TABLE_RENT)
+    t_recharge = env("TABLE_RECHARGE", DEFAULT_TABLE_RECHARGE)
     out = Path(env("OUTPUT_PATH", "data.json"))
 
     print(f"App token: {app_token}")
@@ -486,18 +532,30 @@ def main() -> int:
     logistics = list_records(token, app_token, t_log)
     balances = list_records(token, app_token, t_bal)
     rents = list_records(token, app_token, t_rent)
-    print(f"Records: logistics={len(logistics)} balance={len(balances)} rent={len(rents)}")
+    recharges = []
+    try:
+        recharges = list_records(token, app_token, t_recharge)
+    except Exception as e:
+        print(f"WARN: recharge table read failed: {e}", file=sys.stderr)
+    print(
+        f"Records: logistics={len(logistics)} balance={len(balances)} "
+        f"rent={len(rents)} recharge={len(recharges)}"
+    )
 
     if not logistics:
         print("WARN: logistics table empty", file=sys.stderr)
 
-    db = build_db(logistics, balances, rents, app_token)
+    db = build_db(logistics, balances, rents, app_token, recharges=recharges)
     out.write_text(json.dumps(db, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Wrote {out.resolve()}")
     cur = db["current"]
+    rc = (cur["balance"].get("recharges") or [])
+    latest_rc = rc[-1] if rc else None
     print(
         f"reportDate={cur['reportDate']} days={len(cur['days'])} "
-        f"balance={cur['balance']['current']} {cur['balance']['currency']}"
+        f"balance={cur['balance']['current']} {cur['balance']['currency']} "
+        f"recharges={len(rc)}"
+        + (f" latest_rate={latest_rc.get('rate')}" if latest_rc else "")
     )
     return 0
 

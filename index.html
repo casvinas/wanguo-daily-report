@@ -431,6 +431,65 @@
     vertical-align: -1px;
   }
 
+  /* 预计充值 */
+  .recharge-box {
+    background: #EEEDFE;
+    border: 1.5px solid #AFA9EC;
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .recharge-box .rc-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .recharge-box .rc-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #3C3489;
+  }
+  .recharge-box .rc-sim {
+    font-size: 10px;
+    background: #EF9F27;
+    color: #fff;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-weight: 600;
+  }
+  .rc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .rc-cell {
+    background: #fff;
+    border-radius: 8px;
+    padding: 8px 8px;
+    text-align: center;
+    border: 1px solid #E8EAED;
+  }
+  .rc-cell .n { font-size: 16px; font-weight: 700; color: #1F2329; line-height: 1.25; }
+  .rc-cell .n.hl { color: #534AB7; font-size: 18px; }
+  .rc-cell .n.cny { color: #A32D2D; font-size: 20px; }
+  .rc-cell .t { font-size: 10px; color: #5F5E5A; margin-top: 3px; }
+  .rc-formula {
+    font-size: 11px;
+    color: #3C3489;
+    background: #fff;
+    border-radius: 8px;
+    padding: 8px 10px;
+    line-height: 1.65;
+    border: 1px dashed #AFA9EC;
+  }
+  .rc-formula b { color: #1F2329; }
+  @media (max-width: 560px) {
+    .rc-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
   .waterfall { display: flex; align-items: flex-end; gap: 8px; height: 120px; margin-top: 4px; }
   .wf-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
   .wf-val { font-size: 11px; font-weight: 600; color: #A32D2D; margin-bottom: 4px; }
@@ -847,6 +906,7 @@ placeholder="日期: 2026-11-24
       <div id="feeDailyWrap"></div>
       <div class="waterfall" id="waterfall"></div>
       <div id="rentFeeBox" style="display:none;margin-top:10px"></div>
+      <div id="rechargeBox" style="display:none;margin-top:12px"></div>
       <div class="note ok" id="balNote"></div>
     </div>
 
@@ -887,14 +947,30 @@ placeholder="日期: 2026-11-24
         ],
         balance: {
           currency: "MXN",
-          current: 4588,
+          current: 11096,
           needRecharge: false,
-          note: "余额充足，本期未产生充值需求",
+          note: "余额按最新快照；周消耗按近7天出库+仓租",
           deductions: [
             { date: "11.19", amount: 160 },
             { date: "11.20", amount: 496 },
             { date: "11.21", amount: 204 },
-            { date: "11.22", amount: 212 }
+            { date: "11.22", amount: 212 },
+            { date: "11.23", amount: 40 },
+            { date: "11.24", amount: 2668 },
+            { date: "11.25", amount: 588 },
+            { date: "11.26", amount: 184 }
+          ],
+          rentFees: [
+            { date: "11.23", amount: 410.54 },
+            { date: "11.24", amount: 410.39 },
+            { date: "11.25", amount: 397.70 }
+          ],
+          /* 真实【充值统计】tblDqqy3Z7ccIzcd：date/cny/mxn，rate=mxn/cny */
+          recharges: [
+            { date: "2026-10-31", cny: 2000, mxn: 5632.216, rate: 2.816108 },
+            { date: "2026-11-13", cny: 2000, mxn: 5554.012, rate: 2.777006 },
+            { date: "2026-11-20", cny: 2000, mxn: 5694.76, rate: 2.84738 },
+            { date: "2026-12-09", cny: 2000, mxn: 5934.718, rate: 2.967359 }
           ]
         },
         rent: {
@@ -947,7 +1023,10 @@ placeholder="日期: 2026-11-24
         current: {
           reportDate: data.reportDate,
           days: data.days,
-          balance: data.balance || { currency: "MXN", current: 0, needRecharge: false, note: "", deductions: [], rentFees: [] },
+          balance: data.balance || {
+            currency: "MXN", current: 0, needRecharge: false, note: "",
+            deductions: [], rentFees: [], recharges: []
+          },
           rent: data.rent || { startDate: "", planLabel: "", totalCost: 0, status: "pending", statusText: "", timeline: [] }
         },
         history: Array.isArray(data.history) ? data.history : []
@@ -1028,6 +1107,66 @@ placeholder="日期: 2026-11-24
   function fmtMoney(n) {
     const v = Math.round((+n || 0) * 100) / 100;
     return Number.isInteger(v) ? String(v) : v.toFixed(2);
+  }
+  /** 向上取整到 500：3392→3500；≤0→0 */
+  function ceil500(n) {
+    const v = +n || 0;
+    if (v <= 0) return 0;
+    return Math.ceil(v / 500) * 500;
+  }
+  function addDaysIso(iso, n) {
+    const base = /^\d{4}-\d{2}-\d{2}$/.test(iso || "")
+      ? iso
+      : new Date().toISOString().slice(0, 10);
+    const d = new Date(base + "T00:00:00");
+    d.setDate(d.getDate() + n);
+    const p = (x) => String(x).padStart(2, "0");
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+  /**
+   * 预计充值：
+   * - 周消耗 MXN = 近7天出库+仓租
+   * - 日均 = 周消耗/7；可撑天数 = 余额/日均；预计用完日 = 报告日 + floor(可撑)
+   * - 建议充值 MXN ≈ 周消耗
+   * - 汇率 = 最新一批 recharges 的 mxn/cny
+   * - 建议充值 CNY = ceil500(需充MXN / 汇率)
+   */
+  function calcRecharge(cur, weeklyMxn, refIso) {
+    const b = cur.balance || {};
+    const curMxn = +b.current || 0;
+    const daily = weeklyMxn > 0 ? weeklyMxn / 7 : 0;
+    const daysLeft = daily > 0 ? curMxn / daily : Infinity;
+    const useBy = Number.isFinite(daysLeft)
+      ? addDaysIso(refIso, Math.max(0, Math.floor(daysLeft)))
+      : "";
+    const recharges = (b.recharges || []).slice().sort((a, c) =>
+      String(a.date || "") < String(c.date || "") ? -1 :
+      String(a.date || "") > String(c.date || "") ? 1 : 0
+    );
+    const latest = recharges.length ? recharges[recharges.length - 1] : null;
+    // 优先 rate 字段，否则 mxn/cny
+    let rate = 0;
+    if (latest) {
+      if (+latest.rate > 0) rate = +latest.rate;
+      else if (+latest.cny > 0 && +latest.mxn > 0) rate = (+latest.mxn) / (+latest.cny);
+    }
+    const needMxn = weeklyMxn; // 贴近一周消耗
+    const cnyRaw = rate > 0 ? needMxn / rate : 0;
+    const cnyTop = ceil500(cnyRaw);
+    return {
+      weeklyMxn,
+      daily,
+      daysLeft,
+      useBy,
+      needMxn,
+      rate,
+      rateFrom: latest ? latest.date : "",
+      cnyRaw,
+      cnyTop,
+      hasRate: rate > 0,
+      hasRechargeData: recharges.length > 0,
+      latest
+    };
   }
 
   const WINDOW_DAYS = 7;
@@ -1524,6 +1663,59 @@ placeholder="日期: 2026-11-24
       (b.needRecharge ? "⚠ " : "✓ ") +
       (b.note || (b.needRecharge ? "请尽快充值" : "余额充足")) +
       ` · 近${WINDOW_DAYS}天：出库 −${fmtMoney(outSpent)} + 仓租 −${fmtMoney(rentSpent)} = 合计 −${fmtMoney(totalSpend)} ${b.currency}`;
+
+    /* 预计充值：周消耗(出库+仓租) → 可撑天数 → 最新汇率 → CNY 向上取整500 */
+    const rcBox = $("rechargeBox");
+    if (rcBox) {
+      const rc = calcRecharge(cur, totalSpend, ref);
+      // 有真实 recharges 且非模拟标记时不显示「模拟」
+      const simTag = !rc.hasRechargeData
+        ? '<span class="rc-sim">缺充值统计</span>'
+        : (b.rechargesSimulated ? '<span class="rc-sim">模拟数据</span>' : "");
+      const daysTxt = Number.isFinite(rc.daysLeft)
+        ? (rc.daysLeft >= 100 ? "100+" : fmtMoney(Math.floor(rc.daysLeft * 10) / 10))
+        : "—";
+      rcBox.style.display = "block";
+      rcBox.innerHTML = `
+        <div class="recharge-box">
+          <div class="rc-head">
+            <div class="rc-title">预计充值（按近${WINDOW_DAYS}天消耗 · 500元取整）</div>
+            ${simTag}
+          </div>
+          <div class="rc-grid">
+            <div class="rc-cell">
+              <div class="n">${daysTxt}</div>
+              <div class="t">预计可撑（天）</div>
+            </div>
+            <div class="rc-cell">
+              <div class="n hl">${rc.useBy || "—"}</div>
+              <div class="t">预计用完日期</div>
+            </div>
+            <div class="rc-cell">
+              <div class="n">${rc.hasRate ? "1 : " + fmtMoney(rc.rate) : "—"}</div>
+              <div class="t">最新充值汇率 MXN/CNY${rc.rateFrom ? "<br>" + rc.rateFrom : ""}</div>
+            </div>
+            <div class="rc-cell">
+              <div class="n cny">${rc.cnyTop > 0 ? rc.cnyTop : 0}</div>
+              <div class="t">建议充值 CNY（500倍数）</div>
+            </div>
+          </div>
+          <div class="rc-formula">
+            <b>计算过程</b><br>
+            近${WINDOW_DAYS}天消耗 = 出库 −${fmtMoney(outSpent)} + 仓租 −${fmtMoney(rentSpent)}
+              = <b>−${fmtMoney(rc.weeklyMxn)} ${b.currency}</b>（周消耗）<br>
+            日均消耗 = ${fmtMoney(rc.weeklyMxn)} ÷ 7 = <b>${fmtMoney(rc.daily)} ${b.currency}/天</b>
+            · 当前余额 <b>${fmtMoney(b.current)} ${b.currency}</b><br>
+            可撑 ≈ <b>${daysTxt} 天</b> → 预计用完 <b>${rc.useBy || "—"}</b><br>
+            建议充 MXN ≈ 周消耗 <b>${fmtMoney(rc.needMxn)} ${b.currency}</b>
+            ${rc.hasRate
+              ? `÷ 汇率 ${fmtMoney(rc.rate)} = ${fmtMoney(rc.cnyRaw)} CNY
+                 → <b>向上取整 500 → ${rc.cnyTop} CNY</b>
+                 （到账约 ${fmtMoney(rc.cnyTop * rc.rate)} ${b.currency}）`
+              : `<br><span style="color:#A32D2D">暂无【充值统计】汇率，仅显示 MXN 需求；补 recharges 后自动换算 CNY</span>`}
+          </div>
+        </div>`;
+    }
 
     /* Rent */
     const r = cur.rent;
