@@ -46,7 +46,7 @@
       {
         "date": "12.10",
         "total": 128,
-        "tracked": 104,
+        "tracked": 124,
         "untracked": 4,
         "draft": 0,
         "canceled": 0
@@ -164,7 +164,7 @@
     {
       "date": "2026-12-10",
       "total": 128,
-      "tracked": 104,
+      "tracked": 124,
       "untracked": 4,
       "draft": 0,
       "canceled": 0,
@@ -225,7 +225,7 @@
   "_meta": {
     "source": "feishu_bitable_auto",
     "app_token": "RoylbRWOxagG31snQJQcJ2LLnke",
-    "synced_at": "2026-12-11 09:24:29+0800",
+    "synced_at": "2026-12-11 09:39:08+0800",
     "days_count": 7,
     "deduction_count": 7
   }
