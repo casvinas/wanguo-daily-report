@@ -62,7 +62,7 @@
     ],
     "balance": {
       "currency": "MXN",
-      "current": 15402.0,
+      "current": 13732.0,
       "needRecharge": false,
       "note": "余额充足",
       "deductions": [
@@ -88,11 +88,11 @@
         },
         {
           "date": "12.17",
-          "amount": 0.0
+          "amount": 894.0
         },
         {
           "date": "12.18",
-          "amount": 0.0
+          "amount": 776.0
         }
       ],
       "rentFees": [
@@ -123,8 +123,13 @@
         },
         {
           "date": "12.17",
-          "amount": 0.0,
-          "note": "不知道为什么还没计费"
+          "amount": 314.3876,
+          "note": ""
+        },
+        {
+          "date": "12.18",
+          "amount": 309.0012,
+          "note": ""
         }
       ],
       "recharges": [
@@ -196,8 +201,8 @@
       "untracked": 40,
       "draft": 0,
       "canceled": 0,
-      "balance": 15402.0,
-      "spent": 9579.2386
+      "balance": 13732.0,
+      "spent": 11872.6274
     },
     {
       "date": "2026-12-17",
@@ -207,7 +212,7 @@
       "draft": 0,
       "canceled": 0,
       "balance": 15402.0,
-      "spent": 9579.2386
+      "spent": 10787.6262
     },
     {
       "date": "2026-12-16",
@@ -263,7 +268,7 @@
   "_meta": {
     "source": "feishu_bitable_auto",
     "app_token": "RoylbRWOxagG31snQJQcJ2LLnke",
-    "synced_at": "2026-12-18 09:24:59+0800",
+    "synced_at": "2026-12-18 12:56:45+0800",
     "days_count": 7,
     "deduction_count": 7
   }
