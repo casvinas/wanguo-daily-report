@@ -1,7 +1,7 @@
 {
   "title": "万国一件代发",
   "current": {
-    "reportDate": "2026-12-31",
+    "reportDate": "2027-12-31",
     "days": [
       {
         "date": "12.25",
@@ -196,7 +196,7 @@
   },
   "history": [
     {
-      "date": "2026-12-31",
+      "date": "2027-12-31",
       "total": 70,
       "tracked": 30,
       "untracked": 40,
@@ -206,7 +206,7 @@
       "spent": 9487.1686
     },
     {
-      "date": "2026-12-30",
+      "date": "2027-12-30",
       "total": 95,
       "tracked": 86,
       "untracked": 9,
@@ -216,7 +216,7 @@
       "spent": 8051.1686
     },
     {
-      "date": "2026-12-29",
+      "date": "2027-12-29",
       "total": 79,
       "tracked": 77,
       "untracked": 2,
@@ -226,7 +226,7 @@
       "spent": 6983.3627
     },
     {
-      "date": "2026-12-28",
+      "date": "2027-12-28",
       "total": 88,
       "tracked": 88,
       "untracked": 0,
@@ -236,7 +236,7 @@
       "spent": 4701.1288
     },
     {
-      "date": "2026-12-27",
+      "date": "2027-12-27",
       "total": 78,
       "tracked": 78,
       "untracked": 0,
@@ -246,7 +246,7 @@
       "spent": 3417.4912999999997
     },
     {
-      "date": "2026-12-26",
+      "date": "2027-12-26",
       "total": 119,
       "tracked": 119,
       "untracked": 0,
@@ -256,7 +256,7 @@
       "spent": 3079.2790999999997
     },
     {
-      "date": "2026-12-25",
+      "date": "2027-12-25",
       "total": 41,
       "tracked": 41,
       "untracked": 0,
@@ -269,7 +269,7 @@
   "_meta": {
     "source": "feishu_bitable_auto",
     "app_token": "RoylbRWOxagG31snQJQcJ2LLnke",
-    "synced_at": "2026-12-31 18:28:21+0800",
+    "synced_at": "2027-01-01 02:03:28+0800",
     "days_count": 7,
     "deduction_count": 7
   }
