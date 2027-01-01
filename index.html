@@ -1174,53 +1174,74 @@ placeholder="日期: 2026-11-24
   function pad2(n) {
     return String(n).padStart(2, "0");
   }
+  /** 完整 ISO 直接返回；MM.DD 按 ref 跨年推断（1月看12月→上一年） */
   function shortToIso(short, refIso) {
-    const m = String(short || "").match(/^(\d{1,2})[.\-/](\d{1,2})$/);
-    if (!m) {
-      if (/^\d{4}-\d{2}-\d{2}$/.test(String(short || ""))) return String(short).slice(0, 10);
-      return "";
+    const s = String(short || "").trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s.slice(0, 10);
+    const m = s.match(/^(\d{1,2})[.\-/](\d{1,2})$/);
+    if (!m) return "";
+    const mm = +m[1];
+    const dd = +m[2];
+    const now = new Date();
+    const refY = parseInt(String(refIso || "").slice(0, 4), 10) || now.getFullYear();
+    const refM = parseInt(String(refIso || "").slice(5, 7), 10) || (now.getMonth() + 1);
+    const refD = parseInt(String(refIso || "").slice(8, 10), 10) || now.getDate();
+    const refMs = new Date(refY, refM - 1, refD).getTime();
+    let bestY = refY;
+    let bestScore = Infinity;
+    for (const y of [refY, refY - 1, refY + 1]) {
+      const d = new Date(y, mm - 1, dd);
+      if (d.getFullYear() !== y || d.getMonth() !== mm - 1 || d.getDate() !== dd) continue;
+      const delta = Math.round((d.getTime() - refMs) / 86400000);
+      const score = delta > 45 ? 10000 + delta : Math.abs(delta);
+      if (score < bestScore) { bestScore = score; bestY = y; }
     }
-    const year = String(refIso || "2026").slice(0, 4) || "2026";
-    return year + "-" + pad2(m[1]) + "-" + pad2(m[2]);
+    return bestY + "-" + pad2(mm) + "-" + pad2(dd);
+  }
+  /** 取对象上的完整日期：date_iso 优先，否则 MM.DD 推断 */
+  function isoOf(it, refIso) {
+    if (!it) return "";
+    if (typeof it === "string") return shortToIso(it, refIso);
+    if (it.date_iso) return shortToIso(it.date_iso, refIso);
+    if (it.date) return shortToIso(it.date, refIso);
+    return "";
   }
   function isoAddDays(iso, n) {
     const d = new Date(iso + "T00:00:00");
     d.setDate(d.getDate() + n);
     return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
   }
-  /** 最近 7 天（锚点=报告日或数据最新日），升序 */
-  function last7(list, dateOf, refIso) {
+  /** 最近 7 天，升序；锚点=列表内最大真实日期（跨年安全） */
+  function last7(list, refIso) {
     if (!list || !list.length) return [];
     let maxIso = "";
     list.forEach((it) => {
-      const iso = shortToIso(dateOf(it), refIso);
+      const iso = isoOf(it, refIso);
       if (iso && (!maxIso || iso > maxIso)) maxIso = iso;
     });
-    if (!maxIso) {
-      maxIso = shortToIso(refIso, refIso) || isoAddDays(new Date().toISOString().slice(0, 10), 0);
-    }
+    if (!maxIso) maxIso = shortToIso(refIso, refIso) || new Date().toISOString().slice(0, 10);
     const cut = isoAddDays(maxIso, -(WINDOW_DAYS - 1));
     const out = list.filter((it) => {
-      const iso = shortToIso(dateOf(it), refIso);
+      const iso = isoOf(it, refIso);
       return iso && iso >= cut && iso <= maxIso;
     });
     out.sort((a, b) => {
-      const ia = shortToIso(dateOf(a), refIso);
-      const ib = shortToIso(dateOf(b), refIso);
+      const ia = isoOf(a, refIso);
+      const ib = isoOf(b, refIso);
       return ia < ib ? -1 : ia > ib ? 1 : 0;
     });
     return out;
   }
 
-  /** 趋势序列：优先 current.days 的当日运单总数（已按 7 天窗口） */
+  /** 趋势序列：当日运单总数 */
   function trendSeries(cur, winDays) {
-    const list = (winDays || cur.days || []).map((d) => {
-      const iso = shortToIso(d.date, cur.reportDate);
-      return { date: iso, total: +d.total || 0 };
-    }).filter((x) => x.date);
+    const list = (winDays || cur.days || []).map((d) => ({
+      date: isoOf(d, cur.reportDate),
+      total: +d.total || 0
+    })).filter((x) => x.date);
     list.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
     if (list.length) return list;
-    return last7(db.history || [], (h) => h.date, cur.reportDate)
+    return last7(db.history || [], cur.reportDate)
       .slice()
       .reverse()
       .map((h) => ({ date: h.date, total: +h.total || 0 }));
@@ -1435,12 +1456,12 @@ placeholder="日期: 2026-11-24
     const cur = db.current;
     const ref = cur.reportDate;
     // 近 7 天窗口：物流 / 状态环 / 趋势 / 扣费 / 历史
-    const winDays = last7(cur.days || [], (d) => d.date, ref);
+    const winDays = last7(cur.days || [], ref);
     const sum = sumDays(winDays);
-    const winDeds = last7(cur.balance.deductions || [], (d) => d.date, ref);
+    const winDeds = last7(cur.balance.deductions || [], ref);
     const spent = spentOf({ deductions: winDeds });
     const trackRate = sum.total ? (sum.tracked / sum.total * 100) : 0;
-    const hist = last7(db.history || [], (h) => h.date, ref).slice().reverse(); // 最新在前，最多7条
+    const hist = last7(db.history || [], ref).slice().reverse(); // 最新在前，最多7条
 
     $("titleText").textContent = (db.title || "万国") + " · 运营日报";
     $("subtitle").textContent =
@@ -1521,7 +1542,7 @@ placeholder="日期: 2026-11-24
 
     /* Balance：余额快照 + 出库 / 仓租 / 当日合计（近7天，三项齐全） */
     const b = cur.balance;
-    const winRent = last7(b.rentFees || [], (d) => d.date, ref);
+    const winRent = last7(b.rentFees || [], ref);
     const rentSpent = spentOf({ deductions: winRent });
     const outSpent = spent; // 近7天出库
     const totalSpend = outSpent + rentSpent;
