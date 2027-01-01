@@ -166,12 +166,13 @@ def parse_date_iso(v) -> str:
         s = v.strip()
         if len(s) >= 10 and s[4] == "-":
             return s[:10]
-        # MM.DD → 当年
-        if "." in s:
+        # MM.DD → 跨年安全推断
+        if "." in s or "/" in s:
+            s2 = s.replace("/", ".")
             try:
-                mm, dd = s.split(".")[:2]
-                year = datetime.now(tz=TZ).year
-                return f"{year}-{int(mm):02d}-{int(dd):02d}"
+                mm, dd = s2.split(".")[:2]
+                dt = short_to_date(f"{int(mm):02d}.{int(dd):02d}")
+                return dt.strftime("%Y-%m-%d") if dt else s
             except ValueError:
                 return s
         return s
@@ -231,10 +232,47 @@ def parse_recharges(records: list) -> list:
 WINDOW_DAYS = 7
 
 
-def short_to_date(short: str, year: int) -> datetime | None:
+def infer_year_for_mmdd(mm: int, dd: int, ref: datetime | None = None) -> int:
+    """跨年安全：选离 ref 最近、且不超前太多天的年份。
+
+    例：ref=2027-01-01 时，12.31 → 2026，01.01 → 2027。
+    """
+    ref = ref or datetime.now(tz=TZ)
+    best_y = ref.year
+    best_score = None
+    for y in (ref.year, ref.year - 1, ref.year + 1):
+        try:
+            d = datetime(y, mm, dd, tzinfo=TZ)
+        except ValueError:
+            continue
+        delta = (d - ref).days
+        # 超过约 45 天的“未来”重罚，避免 1 月把 12 月算成今年 12 月
+        score = (10000 + delta) if delta > 45 else abs(delta)
+        if best_score is None or score < best_score:
+            best_score = score
+            best_y = y
+    return best_y
+
+
+def short_to_date(short: str, year: int | datetime | None = None) -> datetime | None:
+    """MM.DD → datetime。
+
+    year 传 int：强制该年（兼容旧调用）。
+    year 传 datetime/None：按 ref 跨年推断。
+    """
     try:
         m, d = short.split(".")
-        return datetime(year, int(m), int(d), tzinfo=TZ)
+        mm, dd = int(m), int(d)
+    except Exception:
+        return None
+    try:
+        if isinstance(year, datetime):
+            y = infer_year_for_mmdd(mm, dd, year)
+        elif isinstance(year, int):
+            y = year
+        else:
+            y = infer_year_for_mmdd(mm, dd)
+        return datetime(y, mm, dd, tzinfo=TZ)
     except Exception:
         return None
 
@@ -282,11 +320,16 @@ def build_db(logistics, balances, rents, app_token: str, recharges=None) -> dict
         if total <= 0:
             total = s
         date_s = parse_date_short(f.get("日期"))
+        # 保留完整 ISO（DateTime 字段带正确年份，跨年不能只靠 MM.DD）
+        date_iso = parse_date_iso(f.get("日期"))
+        if not date_s and date_iso:
+            date_s = short_from_iso(date_iso)
         if not date_s:
             continue
         days.append(
             {
                 "date": date_s,
+                "date_iso": date_iso or "",
                 "total": total,
                 "tracked": tracked,
                 "untracked": untracked,
@@ -304,13 +347,15 @@ def build_db(logistics, balances, rents, app_token: str, recharges=None) -> dict
 
     days.sort(key=day_key)
 
-    # 7 天窗口：只保留最近 7 天物流
-    year_guess = datetime.now(tz=TZ).year
-    days = last_n_days(
-        days,
-        lambda d: short_to_date(d.get("date") or "", year_guess),
-        n=WINDOW_DAYS,
-    )
+    # 7 天窗口：按真实日期（优先 date_iso），跨年用 now 推断
+    now_ref = datetime.now(tz=TZ)
+
+    def _day_dt(d):
+        if d.get("date_iso"):
+            return iso_to_date(d["date_iso"])
+        return short_to_date(d.get("date") or "", now_ref)
+
+    days = last_n_days(days, _day_dt, n=WINDOW_DAYS)
 
     # --- balance ---
     # 类型：余额快照 / 出库扣费 / 仓租费用（多维表「类型」字段）
@@ -345,7 +390,7 @@ def build_db(logistics, balances, rents, app_token: str, recharges=None) -> dict
     deductions.sort(key=lambda x: (x.get("date") or ""))
     rent_fees.sort(key=lambda x: (x.get("date") or ""))
 
-    # 7 天窗口锚点：物流最新日 或 任一费用最新日
+    # 7 天窗口锚点：物流最新日 或 任一费用最新日（跨年安全）
     def _max_short(*lists_dates):
         cand = [d for d in lists_dates if d]
         return max(cand) if cand else ""
@@ -356,15 +401,22 @@ def build_db(logistics, balances, rents, app_token: str, recharges=None) -> dict
         rent_fees[-1]["date"] if rent_fees else "",
     )
     if anchor_short:
-        year_a = datetime.now(tz=TZ).year
-        anchor_dt = short_to_date(anchor_short, year_a)
+        # 用物流日的完整日期作锚，避免 MM.DD 字符串 max 跨年错误
+        if days:
+            anchor_dt = _day_dt(days[-1])
+        else:
+            anchor_dt = short_to_date(anchor_short, now_ref)
         if anchor_dt:
             cut = datetime(anchor_dt.year, anchor_dt.month, anchor_dt.day, tzinfo=TZ) - timedelta(
                 days=WINDOW_DAYS - 1
             )
 
             def _in7(item):
-                dt = short_to_date(item.get("date") or "", year_a)
+                # 优先用 item 上的完整日期；否则按 ref 推断年
+                if item.get("date_iso"):
+                    dt = iso_to_date(item["date_iso"])
+                else:
+                    dt = short_to_date(item.get("date") or "", anchor_dt)
                 return dt is not None and dt >= cut
 
             deductions = [x for x in deductions if _in7(x)]
@@ -469,8 +521,11 @@ def build_db(logistics, balances, rents, app_token: str, recharges=None) -> dict
             if s and s <= short:
                 bal = amt
         try:
-            mm, dd = short.split(".")
-            iso_d = f"{datetime.now(tz=TZ).year}-{int(mm):02d}-{int(dd):02d}"
+            if d.get("date_iso"):
+                iso_d = d["date_iso"][:10]
+            else:
+                dt = short_to_date(short, now_ref)
+                iso_d = dt.strftime("%Y-%m-%d") if dt else short
         except Exception:
             iso_d = short
         history.append(
@@ -490,7 +545,7 @@ def build_db(logistics, balances, rents, app_token: str, recharges=None) -> dict
     # 历史日报只保留最近 7 天
     history = history[:WINDOW_DAYS]
 
-    report_date = history[0]["date"] if history else datetime.now(tz=TZ).strftime("%Y-%m-%d")
+    report_date = history[0]["date"] if history else now_ref.strftime("%Y-%m-%d")
 
     return {
         "title": "万国一件代发",
