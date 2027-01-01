@@ -53,18 +53,18 @@
       },
       {
         "date": "12.31",
-        "total": 70,
-        "tracked": 30,
-        "untracked": 40,
+        "total": 103,
+        "tracked": 81,
+        "untracked": 22,
         "draft": 0,
         "canceled": 0
       }
     ],
     "balance": {
       "currency": "MXN",
-      "current": 4086.0,
+      "current": 13503.0,
       "needRecharge": false,
-      "note": "准备充值",
+      "note": "余额充足",
       "deductions": [
         {
           "date": "12.25",
@@ -92,7 +92,7 @@
         },
         {
           "date": "12.31",
-          "amount": 1436.0
+          "amount": 2194.0
         }
       ],
       "rentFees": [
@@ -124,6 +124,11 @@
         {
           "date": "12.30",
           "amount": 307.8059,
+          "note": ""
+        },
+        {
+          "date": "12.31",
+          "amount": 295.579,
           "note": ""
         }
       ],
@@ -169,6 +174,12 @@
           "cny": 4000.0,
           "mxn": 11876.484,
           "rate": 2.969121
+        },
+        {
+          "date": "2026-12-31",
+          "cny": 3500.0,
+          "mxn": 10469.6375,
+          "rate": 2.991325
         }
       ]
     },
@@ -197,13 +208,13 @@
   "history": [
     {
       "date": "2027-12-31",
-      "total": 70,
-      "tracked": 30,
-      "untracked": 40,
+      "total": 103,
+      "tracked": 81,
+      "untracked": 22,
       "draft": 0,
       "canceled": 0,
-      "balance": 4086.0,
-      "spent": 9487.1686
+      "balance": 13503.0,
+      "spent": 10540.7476
     },
     {
       "date": "2027-12-30",
@@ -212,7 +223,7 @@
       "untracked": 9,
       "draft": 0,
       "canceled": 0,
-      "balance": 6143.0,
+      "balance": 13503.0,
       "spent": 8051.1686
     },
     {
@@ -222,7 +233,7 @@
       "untracked": 1,
       "draft": 0,
       "canceled": 0,
-      "balance": 7716.0,
+      "balance": 13503.0,
       "spent": 6983.3627
     },
     {
@@ -232,7 +243,7 @@
       "untracked": 0,
       "draft": 0,
       "canceled": 0,
-      "balance": 10484.0,
+      "balance": 13503.0,
       "spent": 4701.1288
     },
     {
@@ -242,7 +253,7 @@
       "untracked": 0,
       "draft": 0,
       "canceled": 0,
-      "balance": 10813.0,
+      "balance": 13503.0,
       "spent": 3417.4912999999997
     },
     {
@@ -252,7 +263,7 @@
       "untracked": 0,
       "draft": 0,
       "canceled": 0,
-      "balance": 13564.0,
+      "balance": 13503.0,
       "spent": 3079.2790999999997
     },
     {
@@ -262,14 +273,14 @@
       "untracked": 0,
       "draft": 0,
       "canceled": 0,
-      "balance": 13914.0,
+      "balance": 13503.0,
       "spent": 351.0189
     }
   ],
   "_meta": {
     "source": "feishu_bitable_auto",
     "app_token": "RoylbRWOxagG31snQJQcJ2LLnke",
-    "synced_at": "2027-01-01 11:58:36+0800",
+    "synced_at": "2027-01-01 12:04:17+0800",
     "days_count": 7,
     "deduction_count": 7
   }
